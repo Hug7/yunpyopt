@@ -5,6 +5,14 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [0.5.0] - 2026-12-03
+
+### 变更（Changed）
+
+- `yun-sdk-version.txt` 升级到 `0.5.0`；按版本策略（SDK major.minor 变化）`yunpyopt`
+  同步升级到 `0.5.0`，扩展需基于新的 `yun` SDK 重新构建
+- 精简 `tests/data/c1_2_1` 的 `Strategy.lua` 与对应单元测试，减少版本变更带来的冲突
+
 ## [0.4.0] — Unreleased
 
 ### 变更（Changed）
