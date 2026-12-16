@@ -54,7 +54,7 @@ class Location(Table):
 class LocationLabelValue:
     """站点标签值。
 
-    主键: (location_code, label_code)。
+    主键: (location_code, label_code, label_value)。
 
     Attributes:
         location_code: 站点编码，引用 Location.code。

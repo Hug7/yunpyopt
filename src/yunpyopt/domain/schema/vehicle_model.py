@@ -117,7 +117,7 @@ class VehicleModelDimensionValue:
 class VehicleModelLabelValue:
     """车型标签值。
 
-    主键: (vehicle_model_code, label_code)。
+    主键: (vehicle_model_code, label_code, label_value)。
 
     Attributes:
         vehicle_model_code: 车型编码，引用 VehicleModel.code。

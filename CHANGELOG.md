@@ -5,6 +5,12 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [Unreleased]
+
+### Fixed
+
+- fix: 修复 schema 校验并补齐标签值主键注释。 (#14)
+
 ## [0.5.0] - 2026-12-03
 
 ### 变更（Changed）

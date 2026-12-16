@@ -201,7 +201,7 @@ class CargoSubOrderDimensionValue(Table):
 class CargoSubOrderLabelValue(Table):
     """子订单标签值。
 
-    主键: (cargo_order_code, cargo_sub_order_code, label_code)。
+    主键: (cargo_order_code, cargo_sub_order_code, label_code, label_value)。
 
     Attributes:
         cargo_order_code: 父订单编码，联合关联 CargoSubOrder。

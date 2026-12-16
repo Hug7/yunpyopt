@@ -224,10 +224,10 @@ class CargoOrderManager:
                 f"Cargo order code {cargo_order_code} not exists in {CargoSubOrderLabelValue.table_name()}"
             )
         cargo_sub_order_code = cargo_sub_order_label_value.cargo_sub_order_code
-        if self.contains_cargo_sub_order(cargo_order_code, cargo_sub_order_code):
+        if not self.contains_cargo_sub_order(cargo_order_code, cargo_sub_order_code):
             raise ValueError(
                 f"Cargo order code {cargo_order_code} cargo sub order code {cargo_sub_order_code} "
-                f"already exists in {CargoSubOrderLabelValue.table_name()}"
+                f"not exists in {CargoSubOrderLabelValue.table_name()}"
             )
 
         if self.cargo_sub_order_label_values.__contains__(cargo_sub_order_label_value):
@@ -341,7 +341,7 @@ class LocationManager:
                 f"Location {location_label_value.location_code} not exists in {LocationLabelValue.table_name()}"
             )
 
-        if self.location_label_values.__contains__(location_label_value.label_code):
+        if self.location_label_values.__contains__(location_label_value):
             raise ValueError(
                 f"Location {location_label_value.location_code} "
                 f"label {location_label_value.label_code} "
@@ -571,6 +571,11 @@ class VehicleModelManager:
         self.vehicle_models[vehicle_model.code] = vehicle_model
 
     def add_vehicle_model_dimension_value(self, vehicle_model_dimension: VehicleModelDimensionValue):
+        if not self.contains_vehicle_model(vehicle_model_dimension.vehicle_model_code):
+            raise ValueError(
+                f"Vehicle model code {vehicle_model_dimension.vehicle_model_code} not exists "
+                f"in {VehicleModelDimensionValue.table_name()}"
+            )
         if self.vehicle_model_dimension_values.__contains__(vehicle_model_dimension):
             raise ValueError(
                 f"Vehicle model {vehicle_model_dimension.vehicle_model_code} "
@@ -581,6 +586,11 @@ class VehicleModelManager:
         self.vehicle_model_dimension_values.add(vehicle_model_dimension)
 
     def add_vehicle_model_label_value(self, vehicle_model_label: VehicleModelLabelValue):
+        if not self.contains_vehicle_model(vehicle_model_label.vehicle_model_code):
+            raise ValueError(
+                f"Vehicle model code {vehicle_model_label.vehicle_model_code} not exists "
+                f"in {VehicleModelLabelValue.table_name()}"
+            )
         if self.vehicle_model_label_values.__contains__(vehicle_model_label):
             raise ValueError(
                 f"Vehicle model {vehicle_model_label.vehicle_model_code} "
@@ -660,7 +670,7 @@ class CarrierManager:
         self.carriers[carrier.code] = carrier
 
     def add_carrier_label_value(self, carrier_label: CarrierLabelValue):
-        if not self.carrier_label_values.__contains__(carrier_label):
+        if not self.contains_carrier(carrier_label.carrier_code):
             raise ValueError(
                 f"Carrier code {carrier_label.carrier_code} not exists in {CarrierLabelValue.table_name()}"
             )
@@ -760,14 +770,19 @@ class SchemaModel:
         self.location_manager.add_location(location)
 
     def add_location_label_value(self, location_label_value: LocationLabelValue):
-        if self.label_manager.contains_label(location_label_value.label_code):
-            raise ValueError(f"Label {location_label_value.label_code} not exists in {LocationLabelValue.table_name()}")
-        if self.label_manager.contains_label_value(location_label_value.label_code, location_label_value.label_value):
+        label_code = location_label_value.label_code
+        if not self.label_manager.contains_label(label_code):
+            raise ValueError(f"Label {label_code} not exists in {LocationLabelValue.table_name()}")
+        if not self.label_manager.contains_label_value(label_code, location_label_value.label_value):
             raise ValueError(
-                f"Label {location_label_value.label_code} "
+                f"Label {label_code} "
                 f"label value {location_label_value.label_value} not exists "
                 f"in {LocationLabelValue.table_name()}"
             )
+        if not self.label_manager.item_label_map.__contains__(
+            LabelApplyItem.LOCATION
+        ) or not self.label_manager.item_label_map[LabelApplyItem.LOCATION].__contains__(label_code):
+            raise ValueError(f"Label code {label_code} not support for location in {LocationLabelValue.table_name()}")
 
         self.location_manager.add_location_label_value(location_label_value)
 
@@ -821,17 +836,20 @@ class SchemaModel:
         self.vehicle_model_manager.add_vehicle_model_dimension_value(vehicle_model_dimension_value)
 
     def add_vehicle_model_label_value(self, vehicle_model_label_value: VehicleModelLabelValue):
-        if not self.label_manager.contains_label(vehicle_model_label_value.label_code):
+        label_code = vehicle_model_label_value.label_code
+        if not self.label_manager.contains_label(label_code):
+            raise ValueError(f"Label {label_code} not exists in {VehicleModelLabelValue.table_name()}")
+        if not self.label_manager.contains_label_value(label_code, vehicle_model_label_value.label_value):
             raise ValueError(
-                f"Label {vehicle_model_label_value.label_code} not exists in {VehicleModelLabelValue.table_name()}"
-            )
-        if not self.label_manager.contains_label_value(
-            vehicle_model_label_value.label_code, vehicle_model_label_value.label_value
-        ):
-            raise ValueError(
-                f"Label {vehicle_model_label_value.label_code} "
+                f"Label {label_code} "
                 f"label value {vehicle_model_label_value.label_value} not exists "
                 f"in {VehicleModelLabelValue.table_name()}"
+            )
+        if not self.label_manager.item_label_map.__contains__(
+            LabelApplyItem.VEHICLE_MODEL
+        ) or not self.label_manager.item_label_map[LabelApplyItem.VEHICLE_MODEL].__contains__(label_code):
+            raise ValueError(
+                f"Label code {label_code} not support for vehicle model in {VehicleModelLabelValue.table_name()}"
             )
 
         self.vehicle_model_manager.add_vehicle_model_label_value(vehicle_model_label_value)
@@ -870,11 +888,13 @@ class SchemaModel:
             raise ValueError(f"Vehicle model code {vehicle.vehicle_model_code} not exists in {Vehicle.table_name()}")
 
         origin_location_code = vehicle.origin_location_code
-        if origin_location_code is not None and self.location_manager.contains_location(origin_location_code):
+        if origin_location_code is not None and not self.location_manager.contains_location(origin_location_code):
             raise ValueError(f"Origin location code {origin_location_code} not exists in {Vehicle.table_name()}")
 
         destination_location_code = vehicle.destination_location_code
-        if destination_location_code is not None and self.location_manager.contains_location(destination_location_code):
+        if destination_location_code is not None and not self.location_manager.contains_location(
+            destination_location_code
+        ):
             raise ValueError(
                 f"Destination location code {destination_location_code} not exists in {Vehicle.table_name()}"
             )
