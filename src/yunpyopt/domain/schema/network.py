@@ -43,6 +43,12 @@ class DistMatrixCode(Table):
     def table_name() -> str:
         return "DistMatrixCode"
 
+    def __lt__(self, other):
+        if not isinstance(other, DistMatrixCode):
+            return False
+
+        return self.code < other.code
+
 
 @dataclass
 class DistMatrix(Table):
@@ -84,3 +90,13 @@ class DistMatrix(Table):
     @staticmethod
     def table_name() -> str:
         return "DistMatrix"
+
+    def __lt__(self, other):
+        if not isinstance(other, DistMatrix):
+            return False
+
+        return (self.from_location_code, self.to_location_code, self.dist_matrix_code) < (
+            other.from_location_code,
+            other.to_location_code,
+            other.dist_matrix_code,
+        )

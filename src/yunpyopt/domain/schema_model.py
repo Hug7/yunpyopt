@@ -428,7 +428,7 @@ class LocationManager:
         if len(self.locations) == 0:
             raise ValueError("Location can not be empty")
         else:
-            for _, location in self.locations.items():
+            for location in sorted(self.locations.values()):
                 res_locations.append(location.to_dict())
         pd.DataFrame.from_dict(res_locations).to_csv(f"{root_path}/{Location.table_name()}.csv", index=False)
         # location label value to csv
@@ -437,7 +437,7 @@ class LocationManager:
             pd.DataFrame([], columns=LocationLabelValue.columns()).to_csv(location_label_value_file_path, index=False)
         else:
             res_location_label_values: list[dict[str, Any]] = []
-            for location_label_value in self.location_label_values:
+            for location_label_value in sorted(self.location_label_values):
                 res_location_label_values.append(location_label_value.to_dict())
             pd.DataFrame.from_dict(res_location_label_values).to_csv(location_label_value_file_path, index=False)
         # location available vehicle to csv
@@ -448,7 +448,7 @@ class LocationManager:
             )
         else:
             res_location_available_vehicles: list[dict[str, Any]] = []
-            for location_available_vehicle in self.location_available_vehicles:
+            for location_available_vehicle in sorted(self.location_available_vehicles):
                 res_location_available_vehicles.append(location_available_vehicle.to_dict())
             pd.DataFrame.from_dict(res_location_available_vehicles).to_csv(
                 location_available_vehicle_file_path, index=False
@@ -459,7 +459,7 @@ class LocationManager:
             pd.DataFrame([], columns=WorkCalendarDaily.columns()).to_csv(work_calendar_daily_file_path, index=False)
         else:
             res_work_calendar_dailies: list[dict[str, Any]] = []
-            for work_calendar_daily in self.work_calendar_dailies:
+            for work_calendar_daily in sorted(self.work_calendar_dailies):
                 res_work_calendar_dailies.append(work_calendar_daily.to_dict())
             pd.DataFrame.from_dict(res_work_calendar_dailies).to_csv(work_calendar_daily_file_path, index=False)
         # location work calendar weekly to csv
@@ -468,7 +468,7 @@ class LocationManager:
             pd.DataFrame([], columns=WorkCalendarWeekly.columns()).to_csv(work_calendar_weekly_file_path, index=False)
         else:
             res_work_calendar_weeklies: list[dict[str, Any]] = []
-            for work_calendar_weekly in self.work_calendar_weeklies:
+            for work_calendar_weekly in sorted(self.work_calendar_weeklies):
                 res_work_calendar_weeklies.append(work_calendar_weekly.to_dict())
             pd.DataFrame.from_dict(res_work_calendar_weeklies).to_csv(work_calendar_weekly_file_path, index=False)
         # location work fixed
@@ -477,7 +477,7 @@ class LocationManager:
             pd.DataFrame([], columns=WorkFixed.columns()).to_csv(work_fixed_file_path, index=False)
         else:
             res_work_fixeds: list[dict[str, Any]] = []
-            for work_fixed_map in self.work_fixed_set:
+            for work_fixed_map in sorted(self.work_fixed_set):
                 res_work_fixeds.append(work_fixed_map.to_dict())
             pd.DataFrame.from_dict(res_work_fixeds).to_csv(work_fixed_file_path, index=False)
         # location work effect
@@ -486,7 +486,7 @@ class LocationManager:
             pd.DataFrame([], columns=WorkEffect.columns()).to_csv(work_effect_file_path, index=False)
         else:
             res_work_effects: list[dict[str, Any]] = []
-            for work_effect in self.work_effect_set:
+            for work_effect in sorted(self.work_effect_set):
                 res_work_effects.append(work_effect.to_dict())
             pd.DataFrame.from_dict(res_work_effects).to_csv(work_effect_file_path, index=False)
 
@@ -533,7 +533,7 @@ class NetWorkManager:
         if len(self.dist_matrix_codes) == 0:
             raise ValueError("Dist matrix codes can not be empty")
         res_dist_matrix_codes: list[dict[str, Any]] = []
-        for _, dist_matrix_code in self.dist_matrix_codes.items():
+        for dist_matrix_code in sorted(self.dist_matrix_codes.values()):
             res_dist_matrix_codes.append(dist_matrix_code.to_dict())
 
         pd.DataFrame.from_dict(res_dist_matrix_codes).to_csv(
@@ -542,11 +542,14 @@ class NetWorkManager:
 
         # todo check integrity of dist matrix
 
+        tmp_dist_matrices: list[DistMatrix] = []
+        for f_t_dist_matrices in self.dist_matrices.values():
+            for t_dist_matrices in f_t_dist_matrices.values():
+                tmp_dist_matrices.extend(t_dist_matrices.values())
+        tmp_dist_matrices.sort()
         res_dist_matrices: list[dict[str, Any]] = []
-        for _, f_t_dist_matrices in self.dist_matrices.items():
-            for _, t_dist_matrices in f_t_dist_matrices.items():
-                for _, dist_matrix in t_dist_matrices.items():
-                    res_dist_matrices.append(dist_matrix.to_dict())
+        for dist_matrix in tmp_dist_matrices:
+            res_dist_matrices.append(dist_matrix.to_dict())
 
         pd.DataFrame.from_dict(res_dist_matrices).to_csv(f"{root_path}/{DistMatrix.table_name()}.csv", index=False)
 
@@ -730,7 +733,7 @@ class CarrierManager:
         if len(self.vehicles) == 0:
             raise ValueError("Vehicles can not be empty")
         res_vehicles: list[dict[str, Any]] = []
-        for vehicle in self.vehicles:
+        for vehicle in sorted(self.vehicles):
             res_vehicles.append(vehicle.to_dict())
 
         pd.DataFrame.from_dict(res_vehicles).to_csv(f"{root_path}/{Vehicle.table_name()}.csv", index=False)

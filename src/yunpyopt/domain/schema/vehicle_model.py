@@ -177,4 +177,8 @@ class VehicleModelLabelValue:
     def __lt__(self, other):
         if not isinstance(other, VehicleModelLabelValue):
             return False
-        return (self.vehicle_model_code, self.label_code) < (other.vehicle_model_code, other.label_code)
+        return (self.vehicle_model_code, self.label_code, self.label_value) < (
+            other.vehicle_model_code,
+            other.label_code,
+            other.label_value,
+        )

@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- 修复固定 CSV 导出顺序并修复 LabelApply 排序。 (#16)
 - 修复CargoOrder::empty_dict() 中'EarliestDropDateTime": "",LatestDropDateTime' 引号和逗号混进列名。 (#15)
 - 修复 schema 校验并补齐标签值主键注释。 (#14)
 

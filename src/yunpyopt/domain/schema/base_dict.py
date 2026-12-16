@@ -205,7 +205,7 @@ class LabelApply(Table):
         return "LabelApply"
 
     def __lt__(self, other):
-        if not isinstance(other, LabelApplyItem):
+        if not isinstance(other, LabelApply):
             return False
 
-        return (self.label_code, self.apply_item) < (self.label_code, self.apply_item)
+        return (self.label_code, self.apply_item) < (other.label_code, other.apply_item)
