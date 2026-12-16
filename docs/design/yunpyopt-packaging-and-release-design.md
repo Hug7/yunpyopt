@@ -48,8 +48,7 @@ yunpyopt/
 │   ├── version.py                      # 版本 show/check/bump/set
 │   ├── build_ext.py                    # PEP 517 build hook
 │   ├── fetch_sdk.py                    # 四平台 SDK 下载/校验/缓存
-│   ├── fix_wheel_tag.py                # macOS 修 minos；Linux auditwheel；Windows 校验
-│   └── convert_sintef_vrptw.py         # 生成 SINTEF 夹具
+│   └── fix_wheel_tag.py                # macOS 修 minos；Linux auditwheel；Windows 校验
 ├── src/yunpyopt/
 │   ├── __init__.py                     # 领域模型导出 + solver 懒加载
 │   ├── solver.py                       # solve() / Solver / SolveResult

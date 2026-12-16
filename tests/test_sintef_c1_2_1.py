@@ -1,7 +1,6 @@
 """SINTEF Homberger C1_2_1 夹具的结构与求解冒烟测试。
 
-夹具由 ``scripts/convert_sintef_vrptw.py`` 生成，表结构与 ``tests/data/c1_2_1``
-一致。这里校验转换后的关键不变量，并在扩展可用时真实求解一次。
+这里校验夹具的关键不变量，并在扩展可用时真实求解一次。
 """
 
 from __future__ import annotations

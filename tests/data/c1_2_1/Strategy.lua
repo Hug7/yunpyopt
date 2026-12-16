@@ -1,4 +1,3 @@
--- 由 sintef/vrptw/convert_sintef_vrptw.py 生成。
 -- 只做 KNN 构造并快照：测试用例不依赖 ALNS 的随机迭代，求解快且可复现。
 function solve()
     construct_knn({ neighbor_count = 8 })

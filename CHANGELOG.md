@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 移除 sintef vrptw 转换脚本和相关注释。原因：转换脚本在多项目存在，暂时移除减少漂移。 (#17)
+
 ### Fixed
 
 - 修复固定 CSV 导出顺序并修复 LabelApply 排序。 (#16)
