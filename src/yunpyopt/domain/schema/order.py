@@ -57,7 +57,8 @@ class CargoOrder(Table):
             "DropLocationCode": "",
             "EarliestPickDateTime": "",
             "LatestPickDateTime": "",
-            'EarliestDropDateTime": "",LatestDropDateTime': "",
+            "EarliestDropDateTime": "",
+            "LatestDropDateTime": "",
         }
 
     @staticmethod

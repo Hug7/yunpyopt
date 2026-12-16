@@ -9,7 +9,8 @@
 
 ### Fixed
 
-- fix: 修复 schema 校验并补齐标签值主键注释。 (#14)
+- 修复CargoOrder::empty_dict() 中'EarliestDropDateTime": "",LatestDropDateTime' 引号和逗号混进列名。 (#15)
+- 修复 schema 校验并补齐标签值主键注释。 (#14)
 
 ## [0.5.0] - 2026-12-03
 
