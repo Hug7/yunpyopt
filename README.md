@@ -10,7 +10,7 @@
 | macOS | arm64 | macOS 14.0+ | `macosx_14_0_arm64` |
 | Linux | x86_64 | glibc ≥ 2.28（manylinux_2_28） | `manylinux_2_28_x86_64` |
 | Linux | arm64 | glibc ≥ 2.28（manylinux_2_28） | `manylinux_2_28_aarch64` |
-| Windows | x86_64 | Windows 10/11 x64 + VC++ 2015-2022 运行库 | `win_amd64` |
+| Windows | x86_64 | Windows 10/11 x64 | `win_amd64` |
 
 当前只发布 CPython 3.11。macOS Intel、Windows arm64、musl Linux（Alpine）暂不支持。
 
@@ -34,8 +34,8 @@ pip install https://github.com/Hug7/yunpyopt/releases/download/v<version>/yunpyo
 pip install https://github.com/Hug7/yunpyopt/releases/download/v<version>/yunpyopt-<version>-cp311-cp311-win_amd64.whl
 ```
 
-Windows 需要安装 **Microsoft Visual C++ 2015-2022 Redistributable (x64)**；wheel 不打包
-`MSVCP140.dll` / `VCRUNTIME140.dll`。Linux wheel 已静态链接 `libstdc++`/`libgcc`，
+Windows wheel 已静态链接 MinGW-w64 运行库（`libstdc++`、`libgcc`、`libwinpthread`），
+无需安装 Visual C++ 运行库或 MinGW。Linux wheel 已静态链接 `libstdc++`/`libgcc`，
 不要求系统安装 GCC 14 的运行库。
 
 安装后可以先确认包版本、SDK 版本与目标平台：
@@ -154,7 +154,7 @@ YUNPYOPT_REQUIRE_CORE=1 poetry run pytest -v
 `yunpyopt._core`，再把产物复制到 `src/yunpyopt/`。SDK 版本固定在
 [`yun-sdk-version.txt`](yun-sdk-version.txt)。
 
-`yun` SDK 0.3.x 与 0.2.x ABI 不兼容：更新 pin 后必须重新执行
+`yun` SDK 的 major.minor 变化意味着 ABI 不兼容：更新 pin 后必须重新执行
 `python scripts/build_ext.py`（或重新 `poetry install`）重建扩展。
 
 版本策略：`yun` SDK 的 major.minor 变化时，`yunpyopt` 的 major.minor 必须同步升级；
@@ -197,21 +197,24 @@ Linux 扩展使用 `-static-libstdc++ -static-libgcc`，避免依赖 GCC 14 的
 
 ### Windows（x64）
 
-需要：
+需要 MSYS2 UCRT64 工具链：
 
-- Visual Studio 2022 Build Tools（C++ 工作负载 + Windows SDK；只用其 MSVC STL、链接器与 SDK）
-- LLVM 17+，`clang-cl` 在 `PATH`
-- CMake、Ninja、Python 3.11 x64
-- 在 VS 开发者环境（或 `ilammy/msvc-dev-cmd` / `TheMrMilchmann/setup-msvc-dev`）中执行
+- MinGW-w64 GCC 13.2+（`gcc` 与 `g++` 在 `PATH`）
+- UCRT64 的 CMake ≥ 3.24 与 Ninja
+- Python 3.11 x64
 
-```bat
-python -m pip install build twine wheel ninja
+在 MSYS2 UCRT64 环境中（或将 `<MSYS2>\ucrt64\bin` 加入 `PATH`）：
+
+```bash
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+python -m pip install build twine wheel
 python -m build --wheel --outdir dist
-python scripts\fix_wheel_tag.py dist
+python scripts/fix_wheel_tag.py dist
 ```
 
-Windows 只支持 clang-cl（不支持 MSVC `cl.exe` 或 MinGW），运行时为动态 CRT `/MD`。
-构建脚本会把标准输出切到 UTF-8，避免 cp1252 控制台下打印中文失败。
+Windows 只支持 MinGW-w64 GCC（不支持 MSVC `cl.exe` 或 `clang-cl`）。wheel 静态链接
+`libstdc++`、`libgcc` 和 `libwinpthread`，不依赖 MinGW 运行库 DLL；构建脚本会把标准输出
+切到 UTF-8，避免 cp1252 控制台下打印中文失败。
 
 ### 本地产物
 

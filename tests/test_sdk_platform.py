@@ -35,7 +35,7 @@ from sdk_platform import UnsupportedPlatformError, detect_platform  # noqa: E402
             "win32",
             "AMD64",
             ("", ""),
-            ("windows", "windows-x86_64", "yun_sdk.lib", "win_amd64", ".pyd"),
+            ("windows", "windows-x86_64", "libyun_sdk.a", "win_amd64", ".pyd"),
         ),
     ],
 )

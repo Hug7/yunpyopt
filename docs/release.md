@@ -35,7 +35,8 @@ SDK 的 major/minor 变化（如 `0.2 → 0.3`）时必须同步 bump 包版本�
 - 两个仓库都是 public；
 - GitHub Actions 可用的 runner：`macos-15`、`ubuntu-24.04`、`ubuntu-24.04-arm`、
   `windows-2022`；
-- 本地复验环境：对应平台的 Python 3.11；Linux 建议 `manylinux_2_28` 容器。
+- 本地复验环境：对应平台的 Python 3.11；Linux 建议 `manylinux_2_28` 容器；Windows 需要
+  MSYS2 UCRT64 的 MinGW-w64 GCC 13.2+。
 
 ## 1. 确认 yun SDK
 
@@ -110,16 +111,18 @@ export CC="$(command -v gcc)" CXX="$(command -v g++)"
 
 ### Windows x64
 
-在 VS 2022 开发者环境（含 LLVM/clang-cl、Ninja）中：
+在 MSYS2 UCRT64 环境（MinGW-w64 GCC 13.2+、CMake ≥ 3.24、Ninja；`<MSYS2>\ucrt64\bin`
+在 `PATH`）中：
 
-```bat
-python -m pip install build twine wheel ninja
+```bash
+python -m pip install build twine wheel
 python -m build --wheel --outdir dist
-python scripts\fix_wheel_tag.py dist
+python scripts/fix_wheel_tag.py dist
 ```
 
-期望：`yunpyopt-<version>-cp311-cp311-win_amd64.whl`，`dumpbin /dependents` 只包含约定的
-系统/运行库 DLL。
+期望：`yunpyopt-<version>-cp311-cp311-win_amd64.whl`；`objdump -p` 只包含约定的系统
+DLL（`KERNEL32.dll`、`python311.dll`、`ucrtbase.dll` 及 `api-ms-win-*`），且不含
+`libstdc++-6.dll`、`libgcc_s_seh-1.dll`、`libwinpthread-1.dll`。
 
 ### wheel 安装冒烟（每个平台）
 
@@ -153,7 +156,7 @@ Windows 用 `.venv\Scripts\python.exe` 等价路径。
 
 - 四个平台 `YUNPYOPT_REQUIRE_CORE=1 pytest` 全绿；
 - `plan_summary` 有值；
-- Linux `auditwheel show`、Windows `dumpbin`、macOS `otool` 检查通过；
+- Linux `auditwheel show`、Windows `objdump -p`、macOS `otool` 检查通过；
 - `CHANGELOG.md` 已中文化并覆盖当前 `VERSION`。
 
 ## 5. 正式发布

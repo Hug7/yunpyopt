@@ -28,12 +28,12 @@ yunpyopt (CMake + pybind11) --scripts/build_ext.py--> yunpyopt/_core*.so|.pyd --
 | macOS arm64 | `yun-sdk-<version>-macos-arm64.tar.gz` | AppleClang 16+，macOS 14.0+ | `lib/libyun_sdk.a` | `macosx_14_0_arm64` |
 | Linux x86_64 | `yun-sdk-<version>-linux-x86_64.tar.gz` | GCC 14，glibc ≥ 2.28 | `lib/libyun_sdk.a` | `manylinux_2_28_x86_64` |
 | Linux arm64 | `yun-sdk-<version>-linux-arm64.tar.gz` | GCC 14，glibc ≥ 2.28 | `lib/libyun_sdk.a` | `manylinux_2_28_aarch64` |
-| Windows x86_64 | `yun-sdk-<version>-windows-x86_64.tar.gz` | clang-cl 17+ + MSVC STL，`/MD` | `lib/yun_sdk.lib` | `win_amd64` |
+| Windows x86_64 | `yun-sdk-<version>-windows-x86_64.tar.gz` | MinGW-w64 GCC 13.2+（MSYS2 UCRT64） | `lib/libyun_sdk.a` | `win_amd64` |
 
 SDK 版本由 [`yun-sdk-version.txt`](../../yun-sdk-version.txt) 固定；包版本由根目录
 [`VERSION`](../../VERSION) 管理，两者 major.minor 保持一致。
 
-不在支持范围：macOS Intel、Windows arm64、musl Linux、MSVC `cl.exe`、MinGW。
+不在支持范围：macOS Intel、Windows arm64、musl Linux、MSVC `cl.exe`、`clang-cl`。
 
 ---
 
@@ -49,15 +49,15 @@ yun-sdk-<version>-<platform>/
 │   ├── yun/{common,scenario,problem,algorithm,solver}/
 │   ├── fmt/ spdlog/ yaml-cpp/ magic_enum/ sol/ libfork/ lua.hpp ...
 ├── lib/
-│   ├── libyun_sdk.a                # Windows: yun_sdk.lib
+│   ├── libyun_sdk.a
 │   └── cmake/yun/yunConfig.cmake
 │       cmake/yun/yunConfigVersion.cmake
 └── src/yun_solver_binding.cpp
 ```
 
-`libyun_sdk.a` / `yun_sdk.lib` 已合并 `yun_solver`、`yun_algorithm`、`yun_problem`、
+`libyun_sdk.a` 已合并 `yun_solver`、`yun_algorithm`、`yun_problem`、
 `yun_scenario` 与 fmt/spdlog/yaml-cpp/lua 的静态库；`libfork`、`sol2`、`magic_enum`
-是 header-only。生成的 `_core` 只依赖系统库（Windows 另依赖 MSVC 运行库）。
+是 header-only。生成的 `_core` 只依赖系统库与 CPython（Windows 的 MinGW 运行库静态链接）。
 
 SDK 的 `CMakeLists.txt`：
 
@@ -110,7 +110,7 @@ SDK 自带的 `CMakeLists.txt` 用 `HINTS` 指向自身，因此省略版本参�
 
 1. `detect_platform()` 得到 `SdkPlatform`；
 2. `_check_toolchain()`：CMake ≥ 3.24；Linux 检查 GCC ≥ 13.2；Windows 检查
-   `clang-cl` + `ninja`；
+   MinGW-w64 的 `gcc`/`g++` ≥ 13.2 与 `ninja`；
 3. `ensure_sdk(spec=...)` 取得 SDK，并校验其 `VERSION` 与 `yun-sdk-version.txt` 一致；
 4. CMake 配置 `build/yun-sdk-binding`：
 
@@ -118,7 +118,7 @@ SDK 自带的 `CMakeLists.txt` 用 `HINTS` 指向自身，因此省略版本参�
    | --- | --- |
    | macOS | `CMAKE_OSX_DEPLOYMENT_TARGET=14.0`、`CMAKE_OSX_ARCHITECTURES=arm64` |
    | Linux | `CMAKE_POSITION_INDEPENDENT_CODE=ON`、`CMAKE_CXX_COMPILER=$CXX`、`-static-libstdc++ -static-libgcc` |
-   | Windows | `-G Ninja`、`CMAKE_CXX_COMPILER=clang-cl`、`CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL` |
+   | Windows | `-G Ninja`、`CMAKE_C_COMPILER=gcc`、`CMAKE_CXX_COMPILER=g++`、`-static-libstdc++ -static-libgcc -Wl,-Bstatic,--whole-archive -lwinpthread -Wl,--no-whole-archive -Wl,-Bdynamic` |
 
 5. 构建 target `yun_python_binding`；
 6. 断言构建目录恰好一个 `_core*<suffix>`，清理 `src/yunpyopt/` 下旧扩展并复制；
@@ -141,11 +141,12 @@ SDK 自带的 `CMakeLists.txt` 用 `HINTS` 指向自身，因此省略版本参�
 ## 6. 约束
 
 - **ABI 匹配**：SDK 是同一编译器家族的静态库；Linux GCC、macOS AppleClang、Windows
-  clang-cl，不做跨编译器 ABI 承诺。升级 SDK 版本必须重新构建扩展。
+  MinGW-w64 GCC，不做跨编译器 ABI 承诺。升级 SDK 版本必须重新构建扩展。
 - **Linux 基线**：manylinux_2_28（glibc ≥ 2.28）；扩展静态链接 `libstdc++`/`libgcc`，
   避免要求 GCC 14 运行库。
-- **Windows 运行时**：SDK 以 `/MD` 构建，消费端必须同样 `/MD`；wheel 不打包
-  `MSVCP140.dll` / `VCRUNTIME140.dll`，用户需安装 VC++ 2015-2022 x64 运行库。
+- **Windows 运行时**：使用 MSYS2 UCRT64 的 MinGW-w64 GCC 13.2+；扩展静态链接
+  `libstdc++`/`libgcc`/`libwinpthread`，wheel 不含 MinGW DLL，用户无需安装 VC++
+  或 MinGW 运行库。
 - **Windows 路径**：当前 SDK 的 C++ 侧仍使用窄路径（`std::string` + `std::ifstream`），
   非 ASCII 案例路径会打开失败；`yunpyopt` 在 Windows 上会提前抛出 `ValueError`。
   SDK 版本由 pin 固定；宽路径支持留待后续版本单独评估。

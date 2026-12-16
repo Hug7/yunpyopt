@@ -5,10 +5,14 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
-## [Unreleased]
+## [0.6.0] - 2026-12-16
 
 ### Changed
 
+- `yun-sdk-version.txt` 升级到 `0.6.0`；`yun` 0.6.0 的 Windows SDK 改用 MinGW-w64
+  （MSYS2 UCRT64，GCC 13.2+），静态库名由 `yun_sdk.lib` 改为 `libyun_sdk.a`。Windows
+  扩展改用 `gcc`/`g++` 构建并静态链接 `libstdc++`/`libgcc`/`libwinpthread`，不再依赖
+  MSVC/VC++ 运行库；ABI 不兼容，扩展需重新构建。 (#18)
 - 移除 sintef vrptw 转换脚本和相关注释。原因：转换脚本在多项目存在，暂时移除减少漂移。 (#17)
 
 ### Fixed

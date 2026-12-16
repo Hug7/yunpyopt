@@ -86,18 +86,31 @@ jobs:
         with:
           python-version: "3.11"
           architecture: x64
-      - uses: TheMrMilchmann/setup-msvc-dev@v4.1.0
+      - name: Setup MSYS2 (UCRT64)
+        id: msys2
+        uses: msys2/setup-msys2@v2
         with:
-          arch: x64
-      - name: Install LLVM / Ninja / build tools
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+
+      - name: Expose MSYS2 UCRT64 tools
         shell: pwsh
         run: |
-          if (-not (Test-Path "C:\Program Files\LLVM\bin\clang-cl.exe")) {
-            choco install llvm -y --no-progress
-          }
-          "C:\Program Files\LLVM\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          $root = "${{ steps.msys2.outputs.msys2-location }}"
+          "$root\ucrt64\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Install build tools
+        shell: bash
+        run: |
+          gcc --version | head -1
+          cmake --version | head -1
+          ninja --version | head -1
           python -m pip install --upgrade pip
-          python -m pip install ninja build twine wheel
+          python -m pip install build twine wheel
       - uses: ./.github/actions/build-wheel
         with:
           artifact-name: wheel-windows-x86_64

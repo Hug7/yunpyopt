@@ -70,6 +70,6 @@ def detect_platform(
     if system == "win32":
         if machine != "x86_64":
             raise UnsupportedPlatformError("yun SDK 不提供 Windows arm64 产物")
-        return SdkPlatform("windows", "windows-x86_64", "yun_sdk.lib", "win_amd64", ".pyd")
+        return SdkPlatform("windows", "windows-x86_64", "libyun_sdk.a", "win_amd64", ".pyd")
 
     raise UnsupportedPlatformError(f"yun SDK 不支持当前平台: {system}/{machine}")
