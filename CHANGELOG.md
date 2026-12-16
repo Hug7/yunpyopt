@@ -17,6 +17,9 @@
 
 ### Fixed
 
+- `yun-sdk-version.txt` 升级到 `0.6.1`（patch）：修复 `yun` 0.6.0 SDK 打包遗漏 HiGHS 与
+  zlib 静态库、消费方链接时出现 `Highs::Highs()` / `vtable for PresolveComponent`
+  等未定义符号的问题。扩展需基于 0.6.1 SDK 重新构建。 (#18)
 - 修复固定 CSV 导出顺序并修复 LabelApply 排序。 (#16)
 - 修复CargoOrder::empty_dict() 中'EarliestDropDateTime": "",LatestDropDateTime' 引号和逗号混进列名。 (#15)
 - 修复 schema 校验并补齐标签值主键注释。 (#14)
