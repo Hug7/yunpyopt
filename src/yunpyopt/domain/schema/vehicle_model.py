@@ -117,7 +117,7 @@ class VehicleModelDimensionValue:
 class VehicleModelLabelValue:
     """车型标签值。
 
-    主键: (vehicle_model_code, label_code)。
+    主键: (vehicle_model_code, label_code, label_value)。
 
     Attributes:
         vehicle_model_code: 车型编码，引用 VehicleModel.code。
@@ -177,4 +177,8 @@ class VehicleModelLabelValue:
     def __lt__(self, other):
         if not isinstance(other, VehicleModelLabelValue):
             return False
-        return (self.vehicle_model_code, self.label_code) < (other.vehicle_model_code, other.label_code)
+        return (self.vehicle_model_code, self.label_code, self.label_value) < (
+            other.vehicle_model_code,
+            other.label_code,
+            other.label_value,
+        )

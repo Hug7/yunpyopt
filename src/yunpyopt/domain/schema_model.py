@@ -224,10 +224,10 @@ class CargoOrderManager:
                 f"Cargo order code {cargo_order_code} not exists in {CargoSubOrderLabelValue.table_name()}"
             )
         cargo_sub_order_code = cargo_sub_order_label_value.cargo_sub_order_code
-        if self.contains_cargo_sub_order(cargo_order_code, cargo_sub_order_code):
+        if not self.contains_cargo_sub_order(cargo_order_code, cargo_sub_order_code):
             raise ValueError(
                 f"Cargo order code {cargo_order_code} cargo sub order code {cargo_sub_order_code} "
-                f"already exists in {CargoSubOrderLabelValue.table_name()}"
+                f"not exists in {CargoSubOrderLabelValue.table_name()}"
             )
 
         if self.cargo_sub_order_label_values.__contains__(cargo_sub_order_label_value):
@@ -341,7 +341,7 @@ class LocationManager:
                 f"Location {location_label_value.location_code} not exists in {LocationLabelValue.table_name()}"
             )
 
-        if self.location_label_values.__contains__(location_label_value.label_code):
+        if self.location_label_values.__contains__(location_label_value):
             raise ValueError(
                 f"Location {location_label_value.location_code} "
                 f"label {location_label_value.label_code} "
@@ -428,7 +428,7 @@ class LocationManager:
         if len(self.locations) == 0:
             raise ValueError("Location can not be empty")
         else:
-            for _, location in self.locations.items():
+            for location in sorted(self.locations.values()):
                 res_locations.append(location.to_dict())
         pd.DataFrame.from_dict(res_locations).to_csv(f"{root_path}/{Location.table_name()}.csv", index=False)
         # location label value to csv
@@ -437,7 +437,7 @@ class LocationManager:
             pd.DataFrame([], columns=LocationLabelValue.columns()).to_csv(location_label_value_file_path, index=False)
         else:
             res_location_label_values: list[dict[str, Any]] = []
-            for location_label_value in self.location_label_values:
+            for location_label_value in sorted(self.location_label_values):
                 res_location_label_values.append(location_label_value.to_dict())
             pd.DataFrame.from_dict(res_location_label_values).to_csv(location_label_value_file_path, index=False)
         # location available vehicle to csv
@@ -448,7 +448,7 @@ class LocationManager:
             )
         else:
             res_location_available_vehicles: list[dict[str, Any]] = []
-            for location_available_vehicle in self.location_available_vehicles:
+            for location_available_vehicle in sorted(self.location_available_vehicles):
                 res_location_available_vehicles.append(location_available_vehicle.to_dict())
             pd.DataFrame.from_dict(res_location_available_vehicles).to_csv(
                 location_available_vehicle_file_path, index=False
@@ -459,7 +459,7 @@ class LocationManager:
             pd.DataFrame([], columns=WorkCalendarDaily.columns()).to_csv(work_calendar_daily_file_path, index=False)
         else:
             res_work_calendar_dailies: list[dict[str, Any]] = []
-            for work_calendar_daily in self.work_calendar_dailies:
+            for work_calendar_daily in sorted(self.work_calendar_dailies):
                 res_work_calendar_dailies.append(work_calendar_daily.to_dict())
             pd.DataFrame.from_dict(res_work_calendar_dailies).to_csv(work_calendar_daily_file_path, index=False)
         # location work calendar weekly to csv
@@ -468,7 +468,7 @@ class LocationManager:
             pd.DataFrame([], columns=WorkCalendarWeekly.columns()).to_csv(work_calendar_weekly_file_path, index=False)
         else:
             res_work_calendar_weeklies: list[dict[str, Any]] = []
-            for work_calendar_weekly in self.work_calendar_weeklies:
+            for work_calendar_weekly in sorted(self.work_calendar_weeklies):
                 res_work_calendar_weeklies.append(work_calendar_weekly.to_dict())
             pd.DataFrame.from_dict(res_work_calendar_weeklies).to_csv(work_calendar_weekly_file_path, index=False)
         # location work fixed
@@ -477,7 +477,7 @@ class LocationManager:
             pd.DataFrame([], columns=WorkFixed.columns()).to_csv(work_fixed_file_path, index=False)
         else:
             res_work_fixeds: list[dict[str, Any]] = []
-            for work_fixed_map in self.work_fixed_set:
+            for work_fixed_map in sorted(self.work_fixed_set):
                 res_work_fixeds.append(work_fixed_map.to_dict())
             pd.DataFrame.from_dict(res_work_fixeds).to_csv(work_fixed_file_path, index=False)
         # location work effect
@@ -486,7 +486,7 @@ class LocationManager:
             pd.DataFrame([], columns=WorkEffect.columns()).to_csv(work_effect_file_path, index=False)
         else:
             res_work_effects: list[dict[str, Any]] = []
-            for work_effect in self.work_effect_set:
+            for work_effect in sorted(self.work_effect_set):
                 res_work_effects.append(work_effect.to_dict())
             pd.DataFrame.from_dict(res_work_effects).to_csv(work_effect_file_path, index=False)
 
@@ -533,7 +533,7 @@ class NetWorkManager:
         if len(self.dist_matrix_codes) == 0:
             raise ValueError("Dist matrix codes can not be empty")
         res_dist_matrix_codes: list[dict[str, Any]] = []
-        for _, dist_matrix_code in self.dist_matrix_codes.items():
+        for dist_matrix_code in sorted(self.dist_matrix_codes.values()):
             res_dist_matrix_codes.append(dist_matrix_code.to_dict())
 
         pd.DataFrame.from_dict(res_dist_matrix_codes).to_csv(
@@ -542,11 +542,14 @@ class NetWorkManager:
 
         # todo check integrity of dist matrix
 
+        tmp_dist_matrices: list[DistMatrix] = []
+        for f_t_dist_matrices in self.dist_matrices.values():
+            for t_dist_matrices in f_t_dist_matrices.values():
+                tmp_dist_matrices.extend(t_dist_matrices.values())
+        tmp_dist_matrices.sort()
         res_dist_matrices: list[dict[str, Any]] = []
-        for _, f_t_dist_matrices in self.dist_matrices.items():
-            for _, t_dist_matrices in f_t_dist_matrices.items():
-                for _, dist_matrix in t_dist_matrices.items():
-                    res_dist_matrices.append(dist_matrix.to_dict())
+        for dist_matrix in tmp_dist_matrices:
+            res_dist_matrices.append(dist_matrix.to_dict())
 
         pd.DataFrame.from_dict(res_dist_matrices).to_csv(f"{root_path}/{DistMatrix.table_name()}.csv", index=False)
 
@@ -571,6 +574,11 @@ class VehicleModelManager:
         self.vehicle_models[vehicle_model.code] = vehicle_model
 
     def add_vehicle_model_dimension_value(self, vehicle_model_dimension: VehicleModelDimensionValue):
+        if not self.contains_vehicle_model(vehicle_model_dimension.vehicle_model_code):
+            raise ValueError(
+                f"Vehicle model code {vehicle_model_dimension.vehicle_model_code} not exists "
+                f"in {VehicleModelDimensionValue.table_name()}"
+            )
         if self.vehicle_model_dimension_values.__contains__(vehicle_model_dimension):
             raise ValueError(
                 f"Vehicle model {vehicle_model_dimension.vehicle_model_code} "
@@ -581,6 +589,11 @@ class VehicleModelManager:
         self.vehicle_model_dimension_values.add(vehicle_model_dimension)
 
     def add_vehicle_model_label_value(self, vehicle_model_label: VehicleModelLabelValue):
+        if not self.contains_vehicle_model(vehicle_model_label.vehicle_model_code):
+            raise ValueError(
+                f"Vehicle model code {vehicle_model_label.vehicle_model_code} not exists "
+                f"in {VehicleModelLabelValue.table_name()}"
+            )
         if self.vehicle_model_label_values.__contains__(vehicle_model_label):
             raise ValueError(
                 f"Vehicle model {vehicle_model_label.vehicle_model_code} "
@@ -660,7 +673,7 @@ class CarrierManager:
         self.carriers[carrier.code] = carrier
 
     def add_carrier_label_value(self, carrier_label: CarrierLabelValue):
-        if not self.carrier_label_values.__contains__(carrier_label):
+        if not self.contains_carrier(carrier_label.carrier_code):
             raise ValueError(
                 f"Carrier code {carrier_label.carrier_code} not exists in {CarrierLabelValue.table_name()}"
             )
@@ -720,7 +733,7 @@ class CarrierManager:
         if len(self.vehicles) == 0:
             raise ValueError("Vehicles can not be empty")
         res_vehicles: list[dict[str, Any]] = []
-        for vehicle in self.vehicles:
+        for vehicle in sorted(self.vehicles):
             res_vehicles.append(vehicle.to_dict())
 
         pd.DataFrame.from_dict(res_vehicles).to_csv(f"{root_path}/{Vehicle.table_name()}.csv", index=False)
@@ -760,14 +773,19 @@ class SchemaModel:
         self.location_manager.add_location(location)
 
     def add_location_label_value(self, location_label_value: LocationLabelValue):
-        if self.label_manager.contains_label(location_label_value.label_code):
-            raise ValueError(f"Label {location_label_value.label_code} not exists in {LocationLabelValue.table_name()}")
-        if self.label_manager.contains_label_value(location_label_value.label_code, location_label_value.label_value):
+        label_code = location_label_value.label_code
+        if not self.label_manager.contains_label(label_code):
+            raise ValueError(f"Label {label_code} not exists in {LocationLabelValue.table_name()}")
+        if not self.label_manager.contains_label_value(label_code, location_label_value.label_value):
             raise ValueError(
-                f"Label {location_label_value.label_code} "
+                f"Label {label_code} "
                 f"label value {location_label_value.label_value} not exists "
                 f"in {LocationLabelValue.table_name()}"
             )
+        if not self.label_manager.item_label_map.__contains__(
+            LabelApplyItem.LOCATION
+        ) or not self.label_manager.item_label_map[LabelApplyItem.LOCATION].__contains__(label_code):
+            raise ValueError(f"Label code {label_code} not support for location in {LocationLabelValue.table_name()}")
 
         self.location_manager.add_location_label_value(location_label_value)
 
@@ -821,17 +839,20 @@ class SchemaModel:
         self.vehicle_model_manager.add_vehicle_model_dimension_value(vehicle_model_dimension_value)
 
     def add_vehicle_model_label_value(self, vehicle_model_label_value: VehicleModelLabelValue):
-        if not self.label_manager.contains_label(vehicle_model_label_value.label_code):
+        label_code = vehicle_model_label_value.label_code
+        if not self.label_manager.contains_label(label_code):
+            raise ValueError(f"Label {label_code} not exists in {VehicleModelLabelValue.table_name()}")
+        if not self.label_manager.contains_label_value(label_code, vehicle_model_label_value.label_value):
             raise ValueError(
-                f"Label {vehicle_model_label_value.label_code} not exists in {VehicleModelLabelValue.table_name()}"
-            )
-        if not self.label_manager.contains_label_value(
-            vehicle_model_label_value.label_code, vehicle_model_label_value.label_value
-        ):
-            raise ValueError(
-                f"Label {vehicle_model_label_value.label_code} "
+                f"Label {label_code} "
                 f"label value {vehicle_model_label_value.label_value} not exists "
                 f"in {VehicleModelLabelValue.table_name()}"
+            )
+        if not self.label_manager.item_label_map.__contains__(
+            LabelApplyItem.VEHICLE_MODEL
+        ) or not self.label_manager.item_label_map[LabelApplyItem.VEHICLE_MODEL].__contains__(label_code):
+            raise ValueError(
+                f"Label code {label_code} not support for vehicle model in {VehicleModelLabelValue.table_name()}"
             )
 
         self.vehicle_model_manager.add_vehicle_model_label_value(vehicle_model_label_value)
@@ -870,11 +891,13 @@ class SchemaModel:
             raise ValueError(f"Vehicle model code {vehicle.vehicle_model_code} not exists in {Vehicle.table_name()}")
 
         origin_location_code = vehicle.origin_location_code
-        if origin_location_code is not None and self.location_manager.contains_location(origin_location_code):
+        if origin_location_code is not None and not self.location_manager.contains_location(origin_location_code):
             raise ValueError(f"Origin location code {origin_location_code} not exists in {Vehicle.table_name()}")
 
         destination_location_code = vehicle.destination_location_code
-        if destination_location_code is not None and self.location_manager.contains_location(destination_location_code):
+        if destination_location_code is not None and not self.location_manager.contains_location(
+            destination_location_code
+        ):
             raise ValueError(
                 f"Destination location code {destination_location_code} not exists in {Vehicle.table_name()}"
             )

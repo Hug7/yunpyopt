@@ -12,7 +12,7 @@ from sdk_platform import SdkPlatform  # noqa: E402
 
 
 def _spec(tag: str = "windows-x86_64") -> SdkPlatform:
-    return SdkPlatform("windows", tag, "yun_sdk.lib", "win_amd64", ".pyd")
+    return SdkPlatform("windows", tag, "libyun_sdk.a", "win_amd64", ".pyd")
 
 
 def test_sdk_name_uses_platform_tag():
@@ -29,7 +29,7 @@ def test_sdk_url_uses_v_prefixed_release():
 def test_ensure_sdk_accepts_local_dir_with_platform_lib(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     sdk = tmp_path / "sdk"
     (sdk / "lib").mkdir(parents=True)
-    (sdk / "lib" / "yun_sdk.lib").write_bytes(b"x")
+    (sdk / "lib" / "libyun_sdk.a").write_bytes(b"x")
     monkeypatch.setenv("YUN_SDK_DIR", str(sdk))
 
     assert fetch_sdk.ensure_sdk("0.3.0", _spec()) == sdk.resolve()
@@ -38,8 +38,8 @@ def test_ensure_sdk_accepts_local_dir_with_platform_lib(tmp_path: Path, monkeypa
 def test_ensure_sdk_rejects_local_dir_without_platform_lib(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     sdk = tmp_path / "sdk"
     (sdk / "lib").mkdir(parents=True)
-    (sdk / "lib" / "libyun_sdk.a").write_bytes(b"x")
+    (sdk / "lib" / "yun_sdk.lib").write_bytes(b"x")
     monkeypatch.setenv("YUN_SDK_DIR", str(sdk))
 
-    with pytest.raises(SystemExit, match="yun_sdk.lib"):
+    with pytest.raises(SystemExit, match="libyun_sdk.a"):
         fetch_sdk.ensure_sdk("0.3.0", _spec())

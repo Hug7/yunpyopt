@@ -24,7 +24,7 @@ wheel 内含扩展，安装即用；源码树由 PEP 517 build hook 从 `yun` �
 | macOS | arm64 | macOS 14.0+ | `macosx_14_0_arm64` |
 | Linux | x86_64 | glibc ≥ 2.28 | `manylinux_2_28_x86_64` |
 | Linux | arm64 | glibc ≥ 2.28 | `manylinux_2_28_aarch64` |
-| Windows | x86_64 | Windows 10/11 x64 + VC++ 2015-2022 运行库 | `win_amd64` |
+| Windows | x86_64 | Windows 10/11 x64 | `win_amd64` |
 
 ---
 
@@ -48,8 +48,7 @@ yunpyopt/
 │   ├── version.py                      # 版本 show/check/bump/set
 │   ├── build_ext.py                    # PEP 517 build hook
 │   ├── fetch_sdk.py                    # 四平台 SDK 下载/校验/缓存
-│   ├── fix_wheel_tag.py                # macOS 修 minos；Linux auditwheel；Windows 校验
-│   └── convert_sintef_vrptw.py         # 生成 SINTEF 夹具
+│   └── fix_wheel_tag.py                # macOS 修 minos；Linux auditwheel；Windows 校验
 ├── src/yunpyopt/
 │   ├── __init__.py                     # 领域模型导出 + solver 懒加载
 │   ├── solver.py                       # solve() / Solver / SolveResult
@@ -100,12 +99,12 @@ SDK 的 major/minor 变化时同步 bump 包版本（patch 变化不强制）；
 ### 4.1 扩展构建（`scripts/build_ext.py`）
 
 1. `detect_platform()` 返回 `SdkPlatform`；
-2. `_check_toolchain()`：CMake；Linux GCC ≥ 13.2；Windows clang-cl + Ninja；
+2. `_check_toolchain()`：CMake；Linux GCC ≥ 13.2；Windows MinGW-w64 GCC ≥ 13.2 + Ninja；
 3. `ensure_sdk(spec=...)`，并校验 SDK 的 `VERSION` 与 `yun-sdk-version.txt` 一致；
 4. CMake 配置 `build/yun-sdk-binding`：
    - macOS：`CMAKE_OSX_DEPLOYMENT_TARGET=14.0`、`CMAKE_OSX_ARCHITECTURES=arm64`；
    - Linux：PIC、`CMAKE_CXX_COMPILER=$CXX`、`-static-libstdc++ -static-libgcc`；
-   - Windows：`-G Ninja`、`clang-cl`、`CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL`；
+   - Windows：`-G Ninja`、`gcc`/`g++`、静态链接 `libstdc++`/`libgcc`/`libwinpthread`；
 5. 构建 target `yun_python_binding`；
 6. 断言恰好一个 `_core*<suffix>`，清理旧扩展并复制到 `src/yunpyopt/`；
 7. 生成 `_build_info.py`；
@@ -129,7 +128,8 @@ macOS 的 minos 向上取整到下一个 major（13.3 → 14_0），因为 pip �
 - `twine check` 通过；
 - macOS：`otool -L` 只列系统库，且无 `LC_RPATH`；
 - Linux：`auditwheel show` 显示 `manylinux_2_28`，不依赖外部 `libstdc++`，无 RPATH/RUNPATH；
-- Windows：`dumpbin /dependents` 只包含约定系统/运行库 DLL；
+- Windows：`objdump -p` 只包含系统 DLL（`KERNEL32.dll`、`python311.dll`、`ucrtbase.dll`、
+  `api-ms-win-*`），且不含 MinGW 运行库 DLL；
 - clean venv 安装并真实求解 `tests/data/c1_2_1`。
 
 ### 4.4 构建产物的版本控制约定
@@ -206,7 +206,7 @@ CI 设置 `YUNPYOPT_REQUIRE_CORE=1`，缺扩展直接失败，避免“全 skip 
 | `quality` | `ubuntu-24.04` | `_core*`/`_build_info.py` 未提交；`scripts/version.py check`；ruff、mypy、`poetry check --lock` |
 | `test-macos` | `macos-15` | 构建/校验 wheel → clean venv 安装 → pytest |
 | `test-linux` | `ubuntu-24.04` / `ubuntu-24.04-arm` + manylinux_2_28 容器 | 同上 |
-| `test-windows` | `windows-2022` | clang-cl + Ninja + MSVC 环境；同上 |
+| `test-windows` | `windows-2022` | MSYS2 UCRT64 的 MinGW-w64 GCC 13.2+ + Ninja；同上 |
 
 复合 action `.github/actions/build-wheel` 负责：SDK 缓存（Linux 跳过）、`python -m build`、
 修标签、内容校验、clean venv 冒烟、动态依赖检查、上传 artifact。
@@ -242,7 +242,8 @@ CI 设置 `YUNPYOPT_REQUIRE_CORE=1`，缺扩展直接失败，避免“全 skip 
 - **平台**：macOS arm64、Linux x86_64/arm64、Windows x86_64；不支持 macOS Intel、
   Windows arm64、musl Linux、Python 3.12+。
 - **Linux**：manylinux_2_28 基线；静态链接 `libstdc++`/`libgcc`。
-- **Windows**：clang-cl + `/MD`；用户需 VC++ 2015-2022 x64 运行库。
+- **Windows**：MSYS2 UCRT64 的 MinGW-w64 GCC 13.2+；静态链接
+  `libstdc++`/`libgcc`/`libwinpthread`，无需安装 MinGW 运行库。
 - **macOS**：部署目标 14.0；wheel tag `macosx_14_0_arm64`。
 - **ABI**：SDK 同编译器家族；升级 SDK 必须重建扩展。
 - **版本同步**：包版本只写在根目录 `VERSION`；`yunpyopt` 的 major.minor 与 SDK pin 的

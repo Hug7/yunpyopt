@@ -52,7 +52,7 @@ class Carrier(Table):
 class CarrierLabelValue:
     """承运商标签值。
 
-    主键: (carrier_code, label_code)。
+    主键: (carrier_code, label_code, label_value)。
 
     Attributes:
         carrier_code: 承运商编码，引用 Carrier.code。
@@ -184,21 +184,10 @@ class Vehicle:
             return False
         if self.vehicle_model_code != o.vehicle_model_code:
             return False
-        if self.get_origin_location_code() != o.get_origin_location_code():
-            return False
-        if self.get_destination_location_code() != o.get_destination_location_code():
-            return False
         return True
 
     def __hash__(self):
-        return hash(
-            (
-                self.carrier_code,
-                self.vehicle_model_code,
-                self.get_origin_location_code(),
-                self.get_destination_location_code(),
-            )
-        )
+        return hash((self.carrier_code, self.vehicle_model_code))
 
     def __lt__(self, other) -> bool:
         if not isinstance(other, Vehicle):

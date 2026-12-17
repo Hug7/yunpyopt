@@ -75,35 +75,47 @@ def _cmake_configure_args(
             f"-DCMAKE_SHARED_LINKER_FLAGS={flags}",
         ]
     elif spec.system == "windows":
+        flags = (
+            "-static-libstdc++ -static-libgcc "
+            "-Wl,-Bstatic,--whole-archive -lwinpthread -Wl,--no-whole-archive -Wl,-Bdynamic"
+        )
         args += [
             "-G",
             "Ninja",
-            "-DCMAKE_C_COMPILER=clang-cl",
-            "-DCMAKE_CXX_COMPILER=clang-cl",
-            "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL",
+            "-DCMAKE_C_COMPILER=gcc",
+            "-DCMAKE_CXX_COMPILER=g++",
+            # 链接器标志先于对象文件，整库引入静态 winpthread 才能解析到符号。
+            f"-DCMAKE_MODULE_LINKER_FLAGS={flags}",
+            f"-DCMAKE_SHARED_LINKER_FLAGS={flags}",
         ]
     return args
 
 
+def _check_gcc(tool: str, hint: str = "") -> None:
+    try:
+        version = subprocess.check_output([tool, "-dumpfullversion"], text=True).strip()
+        major, minor = (int(part) for part in version.split(".")[:2])
+    except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+        raise SystemExit(f"需要 GCC 13.2+（当前 {tool} 不可用）{hint}") from exc
+    if (major, minor) < (13, 2):
+        raise SystemExit(f"需要 GCC 13.2+（当前 {tool} {version}）{hint}")
+
+
 def _check_toolchain(spec: SdkPlatform) -> None:
     if shutil.which("cmake") is None:
-        raise SystemExit("需要 cmake >= 3.24：brew install cmake / apt install cmake / choco install cmake")
+        raise SystemExit(
+            "需要 cmake >= 3.24：brew install cmake / apt install cmake / "
+            "Windows 用 MSYS2 UCRT64 的 mingw-w64-ucrt-x86_64-cmake"
+        )
 
     if spec.system == "linux":
         cxx = os.environ.get("CXX", "g++")
-        try:
-            version = subprocess.check_output([cxx, "-dumpfullversion"], text=True).strip()
-        except (OSError, subprocess.CalledProcessError) as exc:
-            raise SystemExit(f"需要 GCC 13.2+（当前 CXX={cxx}）") from exc
-        major, minor = (int(part) for part in version.split(".")[:2])
-        if (major, minor) < (13, 2):
-            raise SystemExit(
-                f"需要 GCC 13.2+（当前 {cxx} {version}）；manylinux 请先 source /opt/rh/gcc-toolset-14/enable"
-            )
+        _check_gcc(cxx, "；manylinux 请先 source /opt/rh/gcc-toolset-14/enable")
     elif spec.system == "windows":
-        for tool in ("clang-cl", "ninja"):
-            if shutil.which(tool) is None:
-                raise SystemExit(f"需要 {tool}；请在 VS 2022 开发者环境中运行并安装 LLVM/Ninja")
+        for tool in ("gcc", "g++"):
+            _check_gcc(tool, "；请使用 MSYS2 UCRT64 的 MinGW-w64 工具链")
+        if shutil.which("ninja") is None:
+            raise SystemExit("需要 ninja；请在 MSYS2 UCRT64 中安装 mingw-w64-ucrt-x86_64-ninja")
 
 
 def _write_build_info(sdk_version: str, spec: SdkPlatform) -> None:

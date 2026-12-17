@@ -5,6 +5,25 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [0.6.0] - 2026-12-16
+
+### Changed
+
+- `yun-sdk-version.txt` 升级到 `0.6.0`；`yun` 0.6.0 的 Windows SDK 改用 MinGW-w64
+  （MSYS2 UCRT64，GCC 13.2+），静态库名由 `yun_sdk.lib` 改为 `libyun_sdk.a`。Windows
+  扩展改用 `gcc`/`g++` 构建并静态链接 `libstdc++`/`libgcc`/`libwinpthread`，不再依赖
+  MSVC/VC++ 运行库；ABI 不兼容，扩展需重新构建。 (#18)
+- 移除 sintef vrptw 转换脚本和相关注释。原因：转换脚本在多项目存在，暂时移除减少漂移。 (#17)
+
+### Fixed
+
+- `yun-sdk-version.txt` 升级到 `0.6.1`（patch）：修复 `yun` 0.6.0 SDK 打包遗漏 HiGHS 与
+  zlib 静态库、消费方链接时出现 `Highs::Highs()` / `vtable for PresolveComponent`
+  等未定义符号的问题。扩展需基于 0.6.1 SDK 重新构建。 (#18)
+- 修复固定 CSV 导出顺序并修复 LabelApply 排序。 (#16)
+- 修复CargoOrder::empty_dict() 中'EarliestDropDateTime": "",LatestDropDateTime' 引号和逗号混进列名。 (#15)
+- 修复 schema 校验并补齐标签值主键注释。 (#14)
+
 ## [0.5.0] - 2026-12-03
 
 ### 变更（Changed）

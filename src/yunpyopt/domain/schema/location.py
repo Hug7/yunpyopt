@@ -49,12 +49,18 @@ class Location(Table):
     def table_name() -> str:
         return "Location"
 
+    def __lt__(self, other):
+        if not isinstance(other, Location):
+            return False
+
+        return self.code < other.code
+
 
 @dataclass
 class LocationLabelValue:
     """站点标签值。
 
-    主键: (location_code, label_code)。
+    主键: (location_code, label_code, label_value)。
 
     Attributes:
         location_code: 站点编码，引用 Location.code。
@@ -110,6 +116,16 @@ class LocationLabelValue:
 
     def __hash__(self) -> int:
         return hash((self.location_code, self.label_code, self.label_value))
+
+    def __lt__(self, other):
+        if not isinstance(other, LocationLabelValue):
+            return False
+
+        return (self.location_code, self.label_code, self.label_value) < (
+            other.location_code,
+            other.label_code,
+            other.label_value,
+        )
 
 
 @dataclass
@@ -173,6 +189,16 @@ class LocationAvailableVehicle:
     def __hash__(self) -> int:
         return hash((self.location_code, self.carrier_code, self.vehicle_model_code))
 
+    def __lt__(self, other):
+        if not isinstance(other, LocationAvailableVehicle):
+            return False
+
+        return (self.location_code, self.carrier_code, self.vehicle_model_code) < (
+            other.location_code,
+            other.carrier_code,
+            other.vehicle_model_code,
+        )
+
 
 @dataclass
 class WorkCalendarDaily:
@@ -229,6 +255,12 @@ class WorkCalendarDaily:
 
     def __hash__(self) -> int:
         return hash((self.location_code, self.calendar_type))
+
+    def __lt__(self, other):
+        if not isinstance(other, WorkCalendarDaily):
+            return False
+
+        return (self.location_code, self.calendar_type) < (other.location_code, other.calendar_type)
 
 
 @dataclass
@@ -321,6 +353,12 @@ class WorkCalendarWeekly:
     def __hash__(self) -> int:
         return hash((self.location_code, self.calendar_type))
 
+    def __lt__(self, other):
+        if not isinstance(other, WorkCalendarWeekly):
+            return False
+
+        return (self.location_code, self.calendar_type) < (other.location_code, other.calendar_type)
+
 
 @dataclass
 class WorkFixed:
@@ -374,6 +412,12 @@ class WorkFixed:
 
     def __hash__(self) -> int:
         return hash(self.location_code)
+
+    def __lt__(self, other):
+        if not isinstance(other, WorkFixed):
+            return False
+
+        return self.location_code < other.location_code
 
 
 @dataclass
@@ -440,3 +484,13 @@ class WorkEffect:
 
     def __hash__(self) -> int:
         return hash((self.location_code, self.activity_type, self.dimension_code))
+
+    def __lt__(self, other):
+        if not isinstance(other, WorkEffect):
+            return False
+
+        return (self.location_code, self.dimension_code, self.activity_type) < (
+            other.location_code,
+            other.dimension_code,
+            other.activity_type,
+        )

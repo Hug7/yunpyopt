@@ -116,7 +116,7 @@ runs:
         WORK=$(mktemp -d)
         python -m zipfile -e dist/*.whl "$WORK/wheel"
         pyd=$(find "$WORK/wheel" -name '_core*.pyd' -print -quit)
-        MSYS_NO_PATHCONV=1 dumpbin /dependents "$pyd" > "$WORK/deps.txt"
+        objdump -p "$(cygpath -w "$pyd")" > "$WORK/deps.txt"
         cat "$WORK/deps.txt"
         python - "$WORK/deps.txt" <<'PY'
         import re
@@ -124,12 +124,9 @@ runs:
         from pathlib import Path
 
         text = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
-        deps = sorted(set(re.findall(r"[A-Za-z0-9_.-]+\.dll", text)))
+        deps = sorted(set(re.findall(r"DLL Name:\s*(\S+)", text)))
         allowed = {
             "KERNEL32.dll",
-            "MSVCP140.dll",
-            "VCRUNTIME140.dll",
-            "VCRUNTIME140_1.dll",
             "python311.dll",
             "ucrtbase.dll",
         }
