@@ -5,6 +5,14 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [Unreleased]
+
+### Changed
+
+- macOS 的 CI 与 wheel 发布改用 `macos-26` runner（Xcode 26），最低 Xcode 26：旧 SDK
+  15.5 的 libc++ 在 `std::atomic::wait` 的 backoff 区间调用 `sched_yield`，ALNS 的并行等待
+  因此频繁让出 CPU，官方 wheel 比本地源码构建慢约 15%。 (yun#116)
+
 ## [0.6.0] - 2026-12-16
 
 ### Changed

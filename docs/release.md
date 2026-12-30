@@ -33,8 +33,9 @@ SDK 的 major/minor 变化（如 `0.2 → 0.3`）时必须同步 bump 包版本�
 
 - 若 `yun` Release 仍是 prerelease，先转为稳定版（或在 release notes 明确依赖 prerelease）；
 - 两个仓库都是 public；
-- GitHub Actions 可用的 runner：`macos-15`、`ubuntu-24.04`、`ubuntu-24.04-arm`、
-  `windows-2022`；
+- GitHub Actions 可用的 runner：`macos-26`、`ubuntu-24.04`、`ubuntu-24.04-arm`、
+  `windows-2022`；macOS 构建工具链最低 Xcode 26（旧 SDK 的 libc++ 在
+  `std::atomic::wait` 的 backoff 区间调用 `sched_yield`）；
 - 本地复验环境：对应平台的 Python 3.11；Linux 建议 `manylinux_2_28` 容器；Windows 需要
   MSYS2 UCRT64 的 MinGW-w64 GCC 13.2+。
 
