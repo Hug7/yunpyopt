@@ -204,7 +204,7 @@ CI 设置 `YUNPYOPT_REQUIRE_CORE=1`，缺扩展直接失败，避免“全 skip 
 | job | runner | 内容 |
 | --- | --- | --- |
 | `quality` | `ubuntu-24.04` | `_core*`/`_build_info.py` 未提交；`scripts/version.py check`；ruff、mypy、`poetry check --lock` |
-| `test-macos` | `macos-15` | 构建/校验 wheel → clean venv 安装 → pytest |
+| `test-macos` | `macos-26` | 构建/校验 wheel → clean venv 安装 → pytest |
 | `test-linux` | `ubuntu-24.04` / `ubuntu-24.04-arm` + manylinux_2_28 容器 | 同上 |
 | `test-windows` | `windows-2022` | MSYS2 UCRT64 的 MinGW-w64 GCC 13.2+ + Ninja；同上 |
 

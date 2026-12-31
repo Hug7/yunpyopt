@@ -5,6 +5,32 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [Unreleased]
+
+## [0.7.0] - 2026-12-31
+
+### Changed
+
+- `yun-sdk-version.txt` 升级到 `0.7.0`；按版本策略（SDK major.minor 变化）`yunpyopt`
+  同步升级到 `0.7.0`。`yun` 0.7.0 与旧版 ABI 不兼容，扩展需基于新的 SDK 重新构建，
+  wheel 需重新安装。
+- macOS 的 CI 与 wheel 发布改用 `macos-26` runner（Xcode 26），最低 Xcode 26：旧 SDK
+  15.5 的 libc++ 在 `std::atomic::wait` 的 backoff 区间调用 `sched_yield`，ALNS 的并行等待
+  因此频繁让出 CPU，官方 wheel 比本地源码构建慢约 15%。 (yun#116)
+- 随机种子改为分层相加：`Parameter.yaml` 的 `global_seed` 累加到 ALNS 的 `seed`，算子的
+  `seed` / `random_seed` 再累加到 ALNS 的 `seed`，不再互相覆盖；默认算子种子由 `37`
+  变为 `74`，相同输入的求解结果不再与旧版本逐位一致。 (yun#98)
+- 支持 PDP / MPSD / MPMD 装卸模式（含 local search、`spp` 的 PDP 支持与站点明细 activity
+  导出顺序调整）；SPMD / MPSD 模式跳过 `load_unload_policy` 约束校验。 (yun#119, yun#123)
+
+### Fixed
+
+- 同步 `yun` 0.7.0 的 schema 校验与文档修正：拒绝不支持的 `ActivityType` 及重复的
+  `WorkEffect`、日历、车辆与标签值；修复 `WorkCalendarWeekly` 星期索引错位、
+  `WorkCalendarDaily` / `CarrierLabelValue` 空 CSV 读取失败、CSV 日期时间兼容 `/`
+  分隔符与非补零写法，并修正 `DistMatrix.Time` 上限、`WorkEffect` 主键等 schema 说明。
+  (yun#110, yun#111, yun#112, yun#113, yun#122)
+
 ## [0.6.0] - 2026-12-16
 
 ### Changed
